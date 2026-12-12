@@ -1,6 +1,6 @@
-# CleanCity – Public Waste Collection Monitoring System
+# CivPulse – Civic Issue Reporting Platform
 
-A full-stack web application built with **Python Flask**, **SQLite (SQLAlchemy)**, **Bootstrap 5**, **Leaflet.js**, and **Chart.js** for reporting uncollected garbage, tracking cleanup status, and monitoring municipal sanitation services.
+A full-stack web application built with **Python Flask**, **SQLite (SQLAlchemy)**, **Bootstrap 5**, **Leaflet.js**, and **Chart.js** for reporting civic issues, tracking cleanup status, and monitoring municipal services.
 
 ## Features
 

@@ -1,74 +1,106 @@
 {% extends 'base.html' %}
+{% block title %}CivPulse – Small Reports. Big Changes.{% endblock %}
 {% block content %}
-<div class="p-5 mb-4 bg-white rounded-3 shadow-sm border-start border-5 border-success">
-  <div class="row align-items-center">
-    <div class="col-lg-8">
-      <h1 class="display-5 fw-bold text-success">CleanCity</h1>
-      <p class="lead text-muted">
-        Report uncollected garbage with geo-tagged photos, track cleanup progress in real time, and help keep Bengaluru clean.
-      </p>
-      <div class="d-flex flex-wrap gap-2 mt-3">
-        {% if current_user.is_authenticated %}
-          <a href="{{ url_for('report_garbage') }}" class="btn btn-success btn-lg">
-            <i class="bi bi-camera-fill me-2"></i>Report Garbage
-          </a>
-        {% else %}
-          <a href="{{ url_for('register') }}" class="btn btn-success btn-lg">Get Started</a>
-        {% endif %}
-        <a href="{{ url_for('public_map') }}" class="btn btn-outline-success btn-lg">
-          <i class="bi bi-geo-alt me-2"></i>View Public Map
-        </a>
-      </div>
+<section class="landing-hero" id="home" style="--city-split: 61%">
+  <div class="landing-city landing-city-muted" aria-hidden="true"></div>
+  <div class="landing-city landing-city-green" aria-hidden="true"></div>
+  <div class="landing-shade" aria-hidden="true"></div>
+  <div class="landing-copy">
+    <span class="landing-eyebrow"><i></i> SMART CITY OPERATIONS PLATFORM</span>
+    <div class="landing-brand">Civ<span>Pulse</span></div>
+    <h1>Small Reports.<br><span>Big Changes.</span></h1>
+    <p>Help transform your city from polluted to beautiful — one report at a time.</p>
+    <div class="landing-actions">
+      <a class="landing-primary" href="{{ url_for('public_map') }}">Explore Map <i class="bi bi-arrow-up-right"></i></a>
+      <a class="landing-secondary" href="#features"><i class="bi bi-play-circle"></i> Learn More</a>
     </div>
-    <div class="col-lg-4 mt-4 mt-lg-0">
-      <div class="row g-3 text-center">
-        <div class="col-4">
-          <div class="p-3 bg-light rounded">
-            <div class="fs-3 fw-bold text-success">{{ total }}</div>
-            <div class="small text-muted">Total</div>
-          </div>
-        </div>
-        <div class="col-4">
-          <div class="p-3 bg-light rounded">
-            <div class="fs-3 fw-bold text-danger">{{ pending }}</div>
-            <div class="small text-muted">Pending</div>
-          </div>
-        </div>
-        <div class="col-4">
-          <div class="p-3 bg-light rounded">
-            <div class="fs-3 fw-bold text-primary">{{ resolved }}</div>
-            <div class="small text-muted">Resolved</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="landing-proof"><i class="bi bi-geo-alt-fill"></i><span>Built for Bengaluru.<br>Ready for every neighbourhood.</span></div>
   </div>
-</div>
+  <div class="landing-divider" aria-hidden="true"></div>
+  <button class="landing-split-control" type="button" aria-label="Adjust city image divider" aria-valuemin="48" aria-valuemax="76" aria-valuenow="61" role="slider">
+    <i class="bi bi-chevron-left"></i><i class="bi bi-chevron-right"></i>
+  </button>
+  <a class="landing-edge-note" href="{{ url_for('public_map') }}">CITY PULSE / BENGALURU</a>
+</section>
 
-<div class="row g-4">
-  <div class="col-md-4">
-    <div class="card h-100 border-0 shadow-sm">
-      <div class="card-body">
-        <h5 class="fw-bold text-success"><i class="bi bi-geo-alt-fill me-2"></i>1. Geo-Tagged Reporting</h5>
-        <p class="text-muted mb-0">Snap a photo, auto-detect GPS coordinates, adjust the pin on the map, and submit in seconds.</p>
-      </div>
-    </div>
+<section class="landing-features" id="features">
+  <div class="landing-section-heading">
+    <span class="landing-eyebrow"><i></i> A BETTER CITY, TOGETHER</span>
+    <h2>Small actions. City-wide impact.</h2>
+    <p>CivPulse brings people and civic teams together to make local improvements visible.</p>
   </div>
-  <div class="col-md-4">
-    <div class="card h-100 border-0 shadow-sm">
-      <div class="card-body">
-        <h5 class="fw-bold text-success"><i class="bi bi-clock-history me-2"></i>2. Live Status Timeline</h5>
-        <p class="text-muted mb-0">Track every stage from Pending to Assigned, In Progress, and Resolved with before/after photos.</p>
-      </div>
-    </div>
+  <div class="landing-feature-grid">
+    <article class="landing-feature">
+      <span class="feature-icon"><i class="bi bi-megaphone"></i></span>
+      <h3>Report Issues</h3>
+      <p>Report civic problems in your local area with a clear location and useful details.</p>
+    </article>
+    <article class="landing-feature">
+      <span class="feature-icon"><i class="bi bi-signpost-split"></i></span>
+      <h3>Track Incidents</h3>
+      <p>Follow submitted reports and see their current resolution status.</p>
+    </article>
+    <article class="landing-feature">
+      <span class="feature-icon"><i class="bi bi-geo-alt"></i></span>
+      <h3>Location-Based Monitoring</h3>
+      <p>Explore reported issues through their geographical locations on the city map.</p>
+    </article>
+    <article class="landing-feature">
+      <span class="feature-icon"><i class="bi bi-graph-up-arrow"></i></span>
+      <h3>Analytics and Insights</h3>
+      <p>Understand city performance through incident statistics and reports.</p>
+    </article>
   </div>
-  <div class="col-md-4">
-    <div class="card h-100 border-0 shadow-sm">
-      <div class="card-body">
-        <h5 class="fw-bold text-success"><i class="bi bi-hand-thumbs-up-fill me-2"></i>3. Community Upvotes</h5>
-        <p class="text-muted mb-0">Upvote nearby complaints so high-impact areas are automatically flagged as High Priority.</p>
-      </div>
-    </div>
+</section>
+
+<section class="landing-about" id="about">
+  <span class="landing-eyebrow"><i></i> ABOUT CIVPULSE</span>
+  <h2>Making our cities cleaner, safer and smarter.</h2>
+  <p>A centralized platform for identifying, monitoring and managing civic issues across the city. Discover reported problems, track their status and contribute to a cleaner urban environment.</p>
+  <div class="landing-about-actions">
+    {% if current_user.is_authenticated and current_user.role == 'citizen' %}
+      <a class="landing-primary" href="{{ url_for('report_garbage') }}">Report an Issue <i class="bi bi-arrow-up-right"></i></a>
+    {% elif current_user.is_authenticated %}
+      <a class="landing-primary" href="{{ url_for('public_map') }}">Open City Map <i class="bi bi-arrow-up-right"></i></a>
+    {% else %}
+      <a class="landing-primary" href="{{ url_for('register') }}">Join CivPulse <i class="bi bi-arrow-up-right"></i></a>
+    {% endif %}
+    <a class="landing-text-link" id="contact" href="{{ url_for('awareness') }}">Contact &amp; city resources <i class="bi bi-arrow-right"></i></a>
   </div>
-</div>
+</section>
+<footer class="landing-footer">CivPulse © 2026 <span>Small Reports. Big Changes.</span></footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const hero = document.querySelector(".landing-hero");
+    const handle = document.querySelector(".landing-split-control");
+    if (!hero || !handle) return;
+
+    function setSplit(clientX) {
+      const bounds = hero.getBoundingClientRect();
+      const percent = Math.max(48, Math.min(76, ((clientX - bounds.left) / bounds.width) * 100));
+      hero.style.setProperty("--city-split", percent + "%");
+      handle.setAttribute("aria-valuenow", Math.round(percent));
+    }
+
+    handle.addEventListener("pointerdown", function (event) {
+      handle.setPointerCapture(event.pointerId);
+      setSplit(event.clientX);
+    });
+    handle.addEventListener("pointermove", function (event) {
+      if (handle.hasPointerCapture(event.pointerId)) setSplit(event.clientX);
+    });
+    handle.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const current = Number(handle.getAttribute("aria-valuenow"));
+      const amount = event.key === "ArrowRight" ? 2 : -2;
+      const percent = Math.max(48, Math.min(76, current + amount));
+      hero.style.setProperty("--city-split", percent + "%");
+      handle.setAttribute("aria-valuenow", percent);
+    });
+  })();
+</script>
 {% endblock %}

@@ -1,89 +1,122 @@
 {% extends 'base.html' %}
-{% block title %}Admin Dashboard – CleanCity{% endblock %}
+{% block title %}Municipal Dashboard – CivPulse{% endblock %}
 {% block admin_content %}
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-  <h3 class="fw-bold text-success mb-0">Municipal Dashboard</h3>
-  <a href="{{ url_for('admin_export_csv') }}" class="btn btn-outline-success btn-sm">
-    <i class="bi bi-download me-1"></i>Export CSV
-  </a>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-6 col-xl">
-    <div class="card border-0 shadow-sm p-3">
-      <div class="small text-muted">Total Complaints</div>
-      <div class="fs-3 fw-bold text-success">{{ total }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-xl">
-    <div class="card border-0 shadow-sm p-3">
-      <div class="small text-muted">Pending</div>
-      <div class="fs-3 fw-bold text-danger">{{ pending }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-xl">
-    <div class="card border-0 shadow-sm p-3">
-      <div class="small text-muted">In Progress</div>
-      <div class="fs-3 fw-bold text-warning">{{ in_progress }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-xl">
-    <div class="card border-0 shadow-sm p-3">
-      <div class="small text-muted">Resolved</div>
-      <div class="fs-3 fw-bold text-primary">{{ resolved }}</div>
-    </div>
-  </div>
-  <div class="col-12 col-xl">
-    <div class="card border-0 shadow-sm p-3">
-      <div class="small text-muted">Avg Resolution</div>
-      <div class="fs-3 fw-bold text-dark">{{ avg_hours }}h</div>
-    </div>
-  </div>
-</div>
-
-{% if pending_approvals %}
-<div class="alert alert-warning shadow-sm mb-4">
-  <h6 class="fw-bold mb-2">Worker Updates Waiting for Approval ({{ pending_approvals|length }})</h6>
-  <div class="d-flex flex-wrap gap-2">
-    {% for c in pending_approvals %}
-      <a href="{{ url_for('admin_complaint_detail', complaint_id=c.id) }}" class="badge bg-warning text-dark text-decoration-none">
-        {{ c.complaint_code }} → {{ c.pending_status }}
+<div class="admin-dashboard-view">
+  <header class="dashboard-topbar">
+    <form class="dashboard-search" method="GET" action="{{ url_for('admin_complaints') }}">
+      <i class="bi bi-search"></i>
+      <input type="search" name="search" placeholder="Search complaints, locations..." aria-label="Search complaints and locations">
+      <button type="submit" aria-label="Submit search"><i class="bi bi-arrow-return-left"></i></button>
+    </form>
+    <div class="dashboard-top-actions">
+      <span class="dashboard-live"><i></i> Live</span>
+      <span class="dashboard-date"><i class="bi bi-calendar-event"></i><span id="dashboardDate"></span></span>
+      <a class="dashboard-notice" href="{{ url_for('admin_notifications') }}" aria-label="Notifications">
+        <i class="bi bi-bell-fill"></i>
+        {% if unread_notifications > 0 %}<b>{{ unread_notifications }}</b>{% endif %}
       </a>
-    {% endfor %}
-  </div>
-</div>
-{% endif %}
-
-{% if overdue_complaints %}
-<div class="alert alert-danger shadow-sm mb-4">
-  <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Overdue Alerts ({{ overdue_complaints|length }})</h6>
-  <div class="d-flex flex-wrap gap-2">
-    {% for c in overdue_complaints %}
-      <a href="{{ url_for('admin_complaint_detail', complaint_id=c.id) }}" class="badge bg-danger text-decoration-none">
-        {{ c.complaint_code }} ({{ c.ward.name }})
-      </a>
-    {% endfor %}
-  </div>
-</div>
-{% endif %}
-
-<div class="row g-4">
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm p-3 h-100">
-      <h6 class="fw-bold text-success">Complaints by Ward</h6>
-      <canvas id="wardChart"></canvas>
+      <span class="dashboard-avatar" title="{{ current_user.name }}">A</span>
     </div>
-  </div>
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm p-3 h-100">
-      <h6 class="fw-bold text-success">Complaints by Category</h6>
-      <canvas id="catChart"></canvas>
+  </header>
+
+  <section class="dashboard-hero">
+    <div class="dashboard-hero-copy">
+      <span class="dashboard-kicker"><i class="bi bi-bar-chart-line-fill"></i> MUNICIPAL DASHBOARD</span>
+      <h1>A Cleaner, Greener <span>Bengaluru</span></h1>
+      <p>Track complaints, monitor progress and contribute to a cleaner city.</p>
+      <span class="dashboard-title-rule"></span>
     </div>
-  </div>
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm p-3 h-100">
-      <h6 class="fw-bold text-success">Complaints by Month</h6>
-      <canvas id="monthChart"></canvas>
+  </section>
+
+  <div class="dashboard-content">
+    <section class="dashboard-metrics" aria-label="Complaint summary">
+      <article class="dashboard-metric metric-total">
+        <span class="metric-icon"><i class="bi bi-people-fill"></i></span>
+        <div><strong>{{ total }}</strong><span>Total Complaints</span></div>
+        <span class="metric-wave"></span>
+      </article>
+      <article class="dashboard-metric metric-pending">
+        <span class="metric-icon"><i class="bi bi-clock-fill"></i></span>
+        <div><strong>{{ pending }}</strong><span>Pending</span></div>
+        <span class="metric-wave"></span>
+      </article>
+      <article class="dashboard-metric metric-progress">
+        <span class="metric-icon"><i class="bi bi-arrow-repeat"></i></span>
+        <div><strong>{{ in_progress }}</strong><span>In Progress</span></div>
+        <span class="metric-wave"></span>
+      </article>
+      <article class="dashboard-metric metric-resolved">
+        <span class="metric-icon"><i class="bi bi-check-circle-fill"></i></span>
+        <div><strong>{{ resolved }}</strong><span>Resolved</span></div>
+        <span class="metric-wave"></span>
+      </article>
+    </section>
+
+    {% if pending_approvals %}
+    <section class="dashboard-alert approvals-alert">
+      <div class="dashboard-alert-title">
+        <i class="bi bi-shield-exclamation"></i>
+        <strong>Worker Updates Awaiting Approval <span>({{ pending_approvals|length }})</span></strong>
+      </div>
+      <div class="dashboard-alert-links">
+        {% for c in pending_approvals[:4] %}
+          <a href="{{ url_for('admin_complaint_detail', complaint_id=c.id) }}">{{ c.complaint_code }} · {{ c.pending_status }}</a>
+        {% endfor %}
+        <a class="alert-view-all" href="{{ url_for('admin_approvals') }}">Review all <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if overdue_complaints %}
+    <section class="dashboard-alert overdue-alert">
+      <div class="dashboard-alert-heading">
+        <div class="dashboard-alert-title">
+          <span class="alert-emblem"><i class="bi bi-exclamation-triangle-fill"></i></span>
+          <strong>Overdue Alerts <span>({{ overdue_complaints|length }})</span></strong>
+        </div>
+        <a class="alert-view-all" href="{{ url_for('admin_complaints', view='pending') }}">View all <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="dashboard-alert-links">
+        {% for c in overdue_complaints[:5] %}
+          <a href="{{ url_for('admin_complaint_detail', complaint_id=c.id) }}">{{ c.complaint_code }} ({{ c.ward.name }})</a>
+        {% endfor %}
+        {% if overdue_complaints|length > 5 %}
+          <span class="alert-more">+{{ overdue_complaints|length - 5 }} more</span>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="dashboard-charts" aria-label="Complaint analytics">
+      <article class="dashboard-chart-card">
+        <div class="chart-heading">
+          <h2><i class="bi bi-bar-chart-fill"></i> Complaints by Ward</h2>
+          <span>This Month</span>
+        </div>
+        <div class="dashboard-chart-wrap"><canvas id="wardChart" aria-label="Complaints by ward"></canvas></div>
+      </article>
+      <article class="dashboard-chart-card">
+        <div class="chart-heading">
+          <h2><i class="bi bi-pie-chart-fill"></i> Complaints by Category</h2>
+          <span>This Month</span>
+        </div>
+        <div class="dashboard-chart-wrap category-chart-wrap">
+          <div class="category-donut"><canvas id="catChart" aria-label="Complaints by category"></canvas></div>
+          <div class="category-legend" id="categoryLegend"></div>
+        </div>
+      </article>
+      <article class="dashboard-chart-card">
+        <div class="chart-heading">
+          <h2><i class="bi bi-calendar3"></i> Complaints Trend</h2>
+          <span>Last 6 Months</span>
+        </div>
+        <div class="dashboard-chart-wrap"><canvas id="monthChart" aria-label="Complaints trend by month"></canvas></div>
+      </article>
+    </section>
+    <div class="dashboard-bottom-note">
+      <span><i class="bi bi-clock-history"></i> Average resolution time</span>
+      <strong>{{ avg_hours }} hours</strong>
+      <a href="{{ url_for('admin_export_csv') }}"><i class="bi bi-download"></i> Export report</a>
     </div>
   </div>
 </div>
@@ -91,26 +124,106 @@
 
 {% block scripts %}
 <script>
-  new Chart(document.getElementById('wardChart'), {
-    type: 'bar',
+  const chartText = "#4f6878";
+  const chartGrid = "rgba(54, 91, 109, .10)";
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: chartText, usePointStyle: true, boxWidth: 7, padding: 14, font: { size: 10 } } }
+    },
+    scales: {
+      x: { ticks: { color: chartText, font: { size: 9 } }, grid: { display: false }, border: { display: false } },
+      y: { beginAtZero: true, ticks: { color: chartText, precision: 0, font: { size: 9 } }, grid: { color: chartGrid }, border: { display: false } }
+    }
+  };
+  const categoryLabels = {{ cat_labels|tojson }};
+  const categoryCounts = {{ cat_counts|tojson }};
+  const categoryColors = ["#16ad72", "#318cf5", "#ffae35", "#9d70dc", "#9aabb8"];
+
+  new Chart(document.getElementById("wardChart"), {
+    type: "bar",
     data: {
       labels: {{ ward_labels|tojson }},
-      datasets: [{ label: 'Complaints', data: {{ ward_counts|tojson }}, backgroundColor: '#198754' }]
-    }
+      datasets: [{
+        label: "Complaints",
+        data: {{ ward_counts|tojson }},
+        backgroundColor: "rgba(40, 190, 132, .78)",
+        hoverBackgroundColor: "#159e69",
+        borderRadius: 5,
+        maxBarThickness: 24
+      }]
+    },
+    options: { ...chartOptions, plugins: { legend: { display: false } } }
   });
-  new Chart(document.getElementById('catChart'), {
-    type: 'doughnut',
+
+  new Chart(document.getElementById("catChart"), {
+    type: "doughnut",
     data: {
-      labels: {{ cat_labels|tojson }},
-      datasets: [{ data: {{ cat_counts|tojson }}, backgroundColor: ['#198754','#dc3545','#fd7e14','#0d6efd','#6c757d'] }]
+      labels: categoryLabels,
+      datasets: [{
+        data: categoryCounts,
+        backgroundColor: categoryLabels.map((_, index) => categoryColors[index % categoryColors.length]),
+        borderColor: "#fff",
+        borderWidth: 3,
+        hoverOffset: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "62%",
+      plugins: { legend: { display: false } }
     }
   });
-  new Chart(document.getElementById('monthChart'), {
-    type: 'line',
+
+  const rankedCategories = categoryLabels
+    .map((label, index) => ({ label, count: categoryCounts[index] || 0, index }))
+    .sort((a, b) => b.count - a.count);
+  const visibleCategories = rankedCategories.slice(0, 4);
+  const otherCount = rankedCategories.slice(4).reduce((sum, item) => sum + item.count, 0);
+  if (otherCount) visibleCategories.push({ label: "Other", count: otherCount, index: 4 });
+  const categoryTotal = categoryCounts.reduce((sum, count) => sum + count, 0);
+  const categoryLegend = document.getElementById("categoryLegend");
+  visibleCategories.forEach((item) => {
+    const row = document.createElement("div");
+    const label = document.createElement("span");
+    const dot = document.createElement("i");
+    const count = document.createElement("strong");
+    dot.style.backgroundColor = categoryColors[item.index % categoryColors.length];
+    label.append(dot, document.createTextNode(item.label));
+    count.textContent = categoryTotal ? Math.round((item.count / categoryTotal) * 100) + "%" : "0%";
+    row.append(label, count);
+    categoryLegend.appendChild(row);
+  });
+
+  new Chart(document.getElementById("monthChart"), {
+    type: "line",
     data: {
       labels: {{ month_labels|tojson }},
-      datasets: [{ label: 'Monthly', data: {{ month_counts|tojson }}, borderColor: '#198754', tension: 0.3 }]
-    }
+      datasets: [{
+        label: "Complaints",
+        data: {{ month_counts|tojson }},
+        borderColor: "#18a66c",
+        backgroundColor: "rgba(72, 196, 139, .18)",
+        fill: true,
+        tension: .38,
+        borderWidth: 2,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: "#fff",
+        pointBorderColor: "#18a66c",
+        pointBorderWidth: 2
+      }]
+    },
+    options: { ...chartOptions, plugins: { legend: { display: false } } }
   });
+
+  const dateLabel = document.getElementById("dashboardDate");
+  if (dateLabel) {
+    dateLabel.textContent = new Date().toLocaleDateString("en-IN", {
+      weekday: "short", day: "2-digit", month: "short", year: "numeric"
+    });
+  }
 </script>
 {% endblock %}

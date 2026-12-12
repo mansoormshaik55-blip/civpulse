@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs><radialGradient id="glow"><stop stop-color="#F2D59B" stop-opacity=".8"/><stop offset="1" stop-color="#F2D59B" stop-opacity="0"/></radialGradient></defs>
+  <path fill="#EAF2F3" d="M0 0h1600v900H0z"/><circle cx="1240" cy="290" r="220" fill="url(#glow)"/>
+  <path fill="#AFC9D0" d="M0 610h1600v290H0z"/>
+  <g fill="#668D98"><path d="M85 610V370h155v240H85Zm201 0V264h196v346H286Zm242 0V420h149v190H528Zm200 0V226h196v384H728Zm244 0V348h172v262H972Zm221 0V291h214v319h-214Z"/></g>
+  <path stroke="#43A487" stroke-width="9" stroke-dasharray="13 17" d="M164 440c127-105 213-119 311-15 98 105 177 69 297-74 127-153 198-158 301-44 105 116 213 121 370 10"/>
+  <g fill="#F3AF56"><circle cx="164" cy="440" r="22"/><circle cx="475" cy="425" r="22"/><circle cx="772" cy="351" r="22"/><circle cx="1073" cy="307" r="22"/><circle cx="1443" cy="317" r="22"/></g>
+  <path fill="#7DAC91" d="M0 749c242-38 426-10 643 13 242 26 459-27 957-8v146H0V749Z"/>
+</svg>

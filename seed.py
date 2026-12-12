@@ -312,7 +312,7 @@ def seed_database():
     db.session.add(
         Notification(
             user_id=citizen.id,
-            message="Welcome to CleanCity! Your complaint CC-2026-0004 has been Resolved.",
+            message="Welcome to CivPulse! Your complaint CC-2026-0004 has been Resolved.",
             is_read=False,
         )
     )

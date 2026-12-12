@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs><pattern id="blocks" width="250" height="170" patternUnits="userSpaceOnUse"><rect x="16" y="18" width="95" height="52" rx="10" fill="#DCE9E4"/><rect x="134" y="18" width="98" height="52" rx="10" fill="#D5E4E7"/><rect x="34" y="92" width="72" height="56" rx="10" fill="#E8EFE3"/><rect x="126" y="92" width="106" height="56" rx="10" fill="#DDE8E4"/></pattern></defs>
+  <path fill="#EDF4F3" d="M0 0h1600v900H0z"/><path fill="url(#blocks)" d="M0 0h1600v900H0z"/>
+  <path stroke="#A9C1BA" stroke-width="54" d="M-40 780 1650 180M-40 200 1640 740M520-50l110 1000m520-1000L950 960"/>
+  <path stroke="#F8FBF6" stroke-width="30" d="M-40 780 1650 180M-40 200 1640 740M520-50l110 1000m520-1000L950 960"/>
+  <path stroke="#3B9877" stroke-width="12" stroke-dasharray="22 20" d="M230 730c150-180 270-214 442-138 155 68 198-122 360-194 91-40 205-32 331 30"/>
+  <g fill="#E88E59" stroke="#fff" stroke-width="9"><circle cx="230" cy="730" r="27"/><circle cx="672" cy="592" r="27"/><circle cx="1032" cy="398" r="27"/><circle cx="1363" cy="428" r="27"/></g>
+</svg>

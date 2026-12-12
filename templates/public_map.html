@@ -1,62 +1,166 @@
-{% extends 'base.html' %}
-{% block title %}Public Map – CleanCity{% endblock %}
-{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h3 class="fw-bold text-success mb-0"><i class="bi bi-map-fill me-2"></i>Public Waste Map</h3>
-  <div class="d-flex gap-2 small">
-    <span class="badge bg-danger">Pending</span>
-    <span class="badge bg-warning text-dark">Assigned / In Progress</span>
-    <span class="badge bg-success">Resolved</span>
-  </div>
-</div>
-<div id="publicMap" class="map-container rounded shadow-sm border"></div>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivPulse – Public City Map</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="city-dashboard-body">
+  <main class="city-dashboard">
+    <div id="publicMap" aria-label="Interactive public waste map"></div>
 
-{% block scripts %}
-<script>
-  const map = L.map('publicMap').setView([12.9716, 77.5946], 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
+    <aside class="rail glass">
+      <a class="brand-mark" href="{{ url_for('index') }}" aria-label="CivPulse home">
+        <i class="bi bi-recycle"></i>
+      </a>
+      <nav class="rail-nav" aria-label="Dashboard sections">
+        <button class="rail-button active" data-view="map" title="Live Map"><i class="bi bi-map-fill"></i></button>
+        <button class="rail-button" data-view="analytics" title="Analytics"><i class="bi bi-bar-chart-fill"></i></button>
+        <button class="rail-button" data-view="incidents" title="Incidents"><i class="bi bi-exclamation-triangle-fill"></i></button>
+        <button class="rail-button" data-view="reports" title="Reports"><i class="bi bi-file-earmark-text-fill"></i></button>
+      </nav>
+      {% if current_user.is_authenticated and current_user.role == 'admin' %}
+      <nav class="rail-admin-links" aria-label="Administrator pages">
+        <span class="rail-admin-label">ADMIN</span>
+        <a class="rail-admin-link" href="{{ url_for('admin_dashboard') }}" title="Admin Dashboard" aria-label="Admin Dashboard"><i class="bi bi-speedometer2"></i></a>
+        <a class="rail-admin-link" href="{{ url_for('admin_complaints') }}" title="Complaints" aria-label="Complaints"><i class="bi bi-list-check"></i></a>
+        <a class="rail-admin-link" href="{{ url_for('admin_approvals') }}" title="Task Approvals" aria-label="Task Approvals"><i class="bi bi-check2-square"></i></a>
+        <a class="rail-admin-link" href="{{ url_for('admin_notifications') }}" title="Notifications" aria-label="Notifications"><i class="bi bi-bell-fill"></i></a>
+        <a class="rail-admin-link" href="{{ url_for('admin_hotspots') }}" title="Hotspot Map" aria-label="Hotspot Map"><i class="bi bi-geo-alt-fill"></i></a>
+        <a class="rail-admin-link" href="{{ url_for('admin_manage') }}" title="Manage Wards and Staff" aria-label="Manage Wards and Staff"><i class="bi bi-gear-fill"></i></a>
+      </nav>
+      {% endif %}
+      <button class="rail-button rail-settings" id="themeToggle" title="Theme"><i class="bi bi-moon-stars-fill"></i></button>
+    </aside>
 
-  const complaints = [
-    {% for c in complaints %}
-    {
-      id: {{ c.id }},
-      code: {{ c.complaint_code|tojson }},
-      status: {{ c.status|tojson }},
-      category: {{ c.category.name|tojson }},
-      ward: {{ c.ward.name|tojson }},
-      lat: {{ c.latitude }},
-      lng: {{ c.longitude }},
-      url: {{ url_for('complaint_detail', complaint_id=c.id)|tojson }}
-    },
-    {% endfor %}
-  ];
+    <header class="topbar glass">
+      <div class="wordmark">
+        <span class="wordmark-icon"><i class="bi bi-radar"></i></span>
+        <div>
+          <strong>CIVPULSE</strong>
+          <small>OPERATIONS GRID</small>
+        </div>
+      </div>
+      <form class="city-search" id="citySearch">
+        <i class="bi bi-search"></i>
+        <input id="locationSearch" type="search" placeholder="Search Bengaluru location..." autocomplete="off">
+        <button type="submit" aria-label="Search location"><i class="bi bi-arrow-right"></i></button>
+      </form>
+      <div class="system-live"><i></i> SYSTEM LIVE</div>
+      <div class="clock">
+        <span id="dateLabel"></span>
+        <strong id="timeLabel"></strong>
+      </div>
+      {% if current_user.is_authenticated %}
+      <a class="profile" href="{{ url_for('notifications') }}" aria-label="Notifications">
+        <i class="bi bi-person-fill"></i>
+      </a>
+      {% else %}
+      <a class="profile" href="{{ url_for('login') }}" aria-label="Login">
+        <i class="bi bi-person"></i>
+      </a>
+      {% endif %}
+    </header>
 
-  function markerColor(status) {
-    if (status === 'Resolved') return '#198754';
-    if (status === 'In Progress' || status === 'Assigned') return '#fd7e14';
-    return '#dc3545';
-  }
+    <section class="stat-grid" aria-label="City statistics">
+      <article class="stat-card glass">
+        <div class="stat-label"><span>Active Reports</span><i class="bi bi-broadcast"></i></div>
+        <div class="stat-value-row"><strong id="activeCount">{{ complaints|rejectattr('status','equalto','Resolved')|list|length }}</strong><span class="trend up"><i class="bi bi-arrow-up-right"></i> 8.2%</span></div>
+      </article>
+      <article class="stat-card glass">
+        <div class="stat-label"><span>Resolved Today</span><i class="bi bi-check2-circle"></i></div>
+        <div class="stat-value-row"><strong id="resolvedCount">{{ complaints|selectattr('status','equalto','Resolved')|list|length }}</strong><span class="trend up"><i class="bi bi-arrow-up-right"></i> 14%</span></div>
+      </article>
+      <article class="stat-card glass">
+        <div class="stat-label"><span>Response Window</span><i class="bi bi-clock-history"></i></div>
+        <div class="stat-value-row"><strong>72<small>h</small></strong><span class="trend up"><i class="bi bi-arrow-down-right"></i> 12%</span></div>
+      </article>
+      <article class="stat-card glass">
+        <div class="stat-label"><span>High Priority</span><i class="bi bi-lightning-charge"></i></div>
+        <div class="stat-value-row"><strong id="priorityCount">{{ complaints|selectattr('priority','equalto','High')|list|length }}</strong><span class="trend down"><i class="bi bi-arrow-up-right"></i> Live</span></div>
+      </article>
+    </section>
 
-  complaints.forEach(c => {
-    const circle = L.circleMarker([c.lat, c.lng], {
-      radius: 9,
-      fillColor: markerColor(c.status),
-      color: '#fff',
-      weight: 2,
-      opacity: 1,
-      fillOpacity: 0.9
-    }).addTo(map);
+    <aside class="incident-panel glass" id="incidentPanel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">REAL-TIME FEED</span><h2>Live Incidents</h2></div>
+        <button class="icon-button" id="collapseFeed" aria-label="Collapse incident feed"><i class="bi bi-chevron-right"></i></button>
+      </div>
+      <div class="status-filters" aria-label="Filter incidents">
+        <button class="active" data-status="All">All</button>
+        <button data-status="Pending">Pending</button>
+        <button data-status="Assigned">Active</button>
+        <button data-status="Resolved">Resolved</button>
+      </div>
+      <div class="incident-feed" id="incidentFeed"></div>
+      <a class="report-button" href="{% if current_user.is_authenticated %}{{ url_for('report_garbage') }}{% else %}{{ url_for('login') }}{% endif %}">
+        <i class="bi bi-plus-lg"></i><span>Report New Issue</span>
+      </a>
+    </aside>
 
-    circle.bindPopup(`
-      <strong>${c.code}</strong><br>
-      <b>Category:</b> ${c.category}<br>
-      <b>Ward:</b> ${c.ward}<br>
-      <b>Status:</b> ${c.status}<br>
-      <a href="${c.url}" class="btn btn-sm btn-success text-white mt-1">View Details</a>
-    `);
-  });
-</script>
-{% endblock %}
+    <section class="analytics-panel glass" id="analyticsPanel">
+      <div class="analytics-heading">
+        <div><span class="eyebrow">CITY PERFORMANCE</span><h2>Incident Analytics</h2></div>
+        <div class="range-tabs" aria-label="Analytics range">
+          <button class="active" data-range="24H">24H</button>
+          <button data-range="7D">7D</button>
+          <button data-range="30D">30D</button>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-area">
+          <div class="chart-legend"><span><i class="critical"></i>Critical</span><span><i class="normal"></i>Standard</span></div>
+          <svg id="trendChart" viewBox="0 0 640 150" preserveAspectRatio="none" aria-label="Incident trend chart">
+            <g class="grid-lines"><line x1="0" y1="30" x2="640" y2="30"></line><line x1="0" y1="75" x2="640" y2="75"></line><line x1="0" y1="120" x2="640" y2="120"></line></g>
+            <path class="area critical-area" d="M0 118 C70 100,95 88,150 105 S250 70,310 82 S420 42,470 66 S560 38,640 48 L640 150 L0 150 Z"></path>
+            <path class="line critical-line" d="M0 118 C70 100,95 88,150 105 S250 70,310 82 S420 42,470 66 S560 38,640 48"></path>
+            <path class="area normal-area" d="M0 92 C70 80,110 86,160 72 S250 92,315 58 S420 72,485 45 S575 52,640 28 L640 150 L0 150 Z"></path>
+            <path class="line normal-line" d="M0 92 C70 80,110 86,160 72 S250 92,315 58 S420 72,485 45 S575 52,640 28"></path>
+          </svg>
+          <div class="chart-axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>NOW</span></div>
+        </div>
+        <div class="resolution-block">
+          <div class="resolution-ring" id="resolutionRing"><strong id="resolutionPercent">78%</strong><small>RESOLVED</small></div>
+          <div class="resolution-list">
+            <div><span><i class="green"></i>Resolved</span><strong id="ringResolved">{{ complaints|selectattr('status','equalto','Resolved')|list|length }}</strong></div>
+            <div><span><i class="orange"></i>Active</span><strong id="ringActive">{{ complaints|rejectattr('status','equalto','Resolved')|list|length }}</strong></div>
+            <div><span><i class="red"></i>High priority</span><strong id="ringPriority">{{ complaints|selectattr('priority','equalto','High')|list|length }}</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="map-tools glass">
+      <button id="locateButton" title="Find my location"><i class="bi bi-crosshair"></i></button>
+      <button id="fullscreenButton" title="Toggle fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const complaints = [
+      {% for c in complaints %}
+      {
+        id: {{ c.id }},
+        code: {{ c.complaint_code|tojson }},
+        status: {{ c.status|tojson }},
+        category: {{ c.category.name|tojson }},
+        ward: {{ c.ward.name|tojson }},
+        description: {{ c.description|tojson }},
+        priority: {{ c.priority|tojson }},
+        lat: {{ c.latitude }},
+        lng: {{ c.longitude }},
+        time: {{ c.created_at.strftime('%H:%M')|tojson }},
+        team: {{ (c.worker.name if c.worker else 'Awaiting assignment')|tojson }},
+        url: {{ url_for('complaint_detail', complaint_id=c.id)|tojson }}
+      },
+      {% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+  </script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

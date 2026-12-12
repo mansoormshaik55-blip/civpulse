@@ -115,12 +115,7 @@ def inject_globals():
 
 @app.route("/")
 def index():
-    total = Complaint.query.count()
-    resolved = Complaint.query.filter_by(status="Resolved").count()
-    pending = Complaint.query.filter_by(status="Pending").count()
-    return render_template(
-        "index.html", total=total, resolved=resolved, pending=pending
-    )
+    return render_template("index.html")
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -148,7 +143,7 @@ def register():
         db.session.add(user)
         db.session.commit()
         login_user(user)
-        flash("Registration successful! Welcome to CleanCity.", "success")
+        flash("Registration successful! Welcome to CivPulse.", "success")
         return redirect(url_for("my_complaints"))
     return render_template("auth/register.html")
 
