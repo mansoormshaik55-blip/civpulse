@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
-import { CheckCircle2, Download, QrCode, XCircle } from "lucide-react";
+import { CheckCircle2, Download, QrCode, Trash2, XCircle } from "lucide-react";
 import api from "../api/client";
 
 export default function AdminDashboard() {
@@ -36,6 +36,12 @@ export default function AdminDashboard() {
       decision,
       adminRemarks: approvalRemarks[id] || "",
     });
+    load();
+  };
+
+  const deleteCompletedComplaint = async (complaint) => {
+    if (!window.confirm(`Delete completed complaint ${complaint.complaintCode}? This cannot be undone.`)) return;
+    await api.delete(`/admin/complaints/${complaint._id}`);
     load();
   };
 
@@ -172,6 +178,7 @@ export default function AdminDashboard() {
                 <th className="p-3">Priority</th>
                 <th className="p-3">Status</th>
                 <th className="p-3">Assign Worker</th>
+                {tab === "completed" && <th className="p-3">Action</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -198,6 +205,17 @@ export default function AdminDashboard() {
                       {analytics?.workers?.map((w) => <option key={w._id} value={w._id}>{w.name}</option>)}
                     </select>
                   </td>
+                  {tab === "completed" && (
+                    <td className="p-3">
+                      <button
+                        type="button"
+                        onClick={() => deleteCompletedComplaint(c)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-300 text-rose-600 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                      >
+                        <Trash2 size={13} /> Delete
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

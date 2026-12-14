@@ -128,6 +128,17 @@ router.patch("/complaints/:id", async (req, res) => {
   res.json({ complaint });
 });
 
+router.delete("/complaints/:id", async (req, res) => {
+  const complaint = await Complaint.findById(req.params.id);
+  if (!complaint) return res.status(404).json({ error: "Complaint not found" });
+  if (!["Resolved", "Community Verified"].includes(complaint.status)) {
+    return res.status(400).json({ error: "Only completed complaints can be deleted" });
+  }
+
+  await Complaint.findByIdAndDelete(req.params.id);
+  res.json({ deleted: true, complaintId: req.params.id });
+});
+
 router.post("/qr", async (req, res) => {
   const { label, locality, lat, lng } = req.body;
   const code = `QR-${Date.now().toString().slice(-6)}`;

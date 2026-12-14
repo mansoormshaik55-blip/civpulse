@@ -1,6 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}My Reports – CivPulse{% endblock %}
 {% block content %}
+<section class="position-relative rounded-3 overflow-hidden mb-4" style="height: 230px;">
+  <img src="{{ url_for('static', filename='images/civpulse-dashboard-city.png') }}"
+    alt="Bengaluru skyline" class="position-absolute w-100 h-100" style="object-fit: cover;">
+  <div class="position-absolute inset-0 w-100 h-100"
+    style="background: linear-gradient(90deg, rgba(15,23,42,.72), rgba(15,23,42,.18), transparent);"></div>
+  <div class="position-relative h-100 d-flex align-items-end p-4 p-sm-5">
+    <div class="text-white">
+      <h2 class="fw-bold mb-0">“A cleaner city begins with every small act.”</h2>
+    </div>
+  </div>
+</section>
+
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h3 class="fw-bold text-success mb-0">My Complaints</h3>
   <a href="{{ url_for('report_garbage') }}" class="btn btn-success">
@@ -23,10 +35,38 @@
         </div>
         <h6 class="fw-semibold">{{ c.category.name }} &bull; {{ c.ward.name }}</h6>
         <p class="text-muted small mb-2">{{ c.description[:120] }}{% if c.description|length > 120 %}...{% endif %}</p>
+        {% if c.photo_path or c.after_photo_path %}
+        <div class="row g-2 mb-3">
+          {% if c.photo_path %}
+          <div class="col-6">
+            <div class="small fw-semibold mb-1">Before</div>
+            <img src="{{ url_for('static', filename=c.photo_path) }}" class="w-100 rounded border"
+              style="height: 140px; object-fit: cover;" alt="Before cleanup">
+          </div>
+          {% endif %}
+          {% if c.after_photo_path %}
+          <div class="col-6">
+            <div class="small fw-semibold mb-1">After</div>
+            <img src="{{ url_for('static', filename=c.after_photo_path) }}" class="w-100 rounded border"
+              style="height: 140px; object-fit: cover;" alt="After cleanup">
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
         <div class="d-flex justify-content-between align-items-center small text-muted">
           <span>{{ c.created_at.strftime('%d %b %Y') }}</span>
-          <a href="{{ url_for('complaint_detail', complaint_id=c.id) }}"
-            class="btn btn-sm btn-outline-success">Track</a>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('complaint_detail', complaint_id=c.id) }}"
+              class="btn btn-sm btn-outline-success">Track</a>
+            {% if c.status == 'Resolved' %}
+            <form method="POST" action="{{ url_for('delete_completed_complaint', complaint_id=c.id) }}"
+              onsubmit="return confirm('Delete this completed complaint? This cannot be undone.')">
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash3-fill me-1"></i>Delete
+              </button>
+            </form>
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>
@@ -36,4 +76,54 @@
 {% else %}
 <div class="alert alert-info">You haven't submitted any complaints yet.</div>
 {% endif %}
+
+<section class="card border-0 shadow-sm mt-4">
+  <div class="card-body">
+    <h3 class="h5 fw-bold mb-1">Issues Across the City</h3>
+    <p class="small text-muted mb-3">Red markers show reported issues. Select a marker to view its details.</p>
+    <div id="citizenIssueMap" class="rounded border" style="height: 360px;" aria-label="Map of reported city issues"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const citizenMap = L.map('citizenIssueMap').setView([12.9716, 77.5946], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(citizenMap);
+
+  const citizenComplaints = [
+    {% for c in map_complaints %}
+    {
+      code: {{ c.complaint_code|tojson }},
+      status: {{ c.status|tojson }},
+      latitude: {{ c.latitude }},
+      longitude: {{ c.longitude }},
+      url: {{ url_for('complaint_detail', complaint_id=c.id)|tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  citizenComplaints.forEach((complaint) => {
+    const popup = document.createElement('div');
+    const code = document.createElement('strong');
+    code.textContent = complaint.code;
+    const status = document.createElement('div');
+    status.textContent = complaint.status;
+    const link = document.createElement('a');
+    link.href = complaint.url;
+    link.textContent = 'View issue';
+    link.className = 'text-success fw-semibold';
+    popup.append(code, status, link);
+
+    L.circleMarker([complaint.latitude, complaint.longitude], {
+      color: '#dc3545',
+      fillColor: '#dc3545',
+      fillOpacity: 0.9,
+      radius: 8,
+      weight: 2
+    }).addTo(citizenMap).bindPopup(popup);
+  });
+</script>
 {% endblock %}

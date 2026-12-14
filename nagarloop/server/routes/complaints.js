@@ -138,4 +138,22 @@ router.post("/:id/escalate", requireAuth, async (req, res) => {
   res.json({ complaint });
 });
 
+router.delete("/:id", requireAuth, async (req, res) => {
+  if (req.user.role !== "citizen") {
+    return res.status(403).json({ error: "Only citizens can delete their own complaints" });
+  }
+
+  const complaint = await Complaint.findById(req.params.id);
+  if (!complaint) return res.status(404).json({ error: "Complaint not found" });
+  if (complaint.userId.toString() !== req.user._id.toString()) {
+    return res.status(403).json({ error: "You can only delete your own complaints" });
+  }
+  if (!["Resolved", "Community Verified"].includes(complaint.status)) {
+    return res.status(400).json({ error: "Only completed complaints can be deleted" });
+  }
+
+  await Complaint.findByIdAndDelete(req.params.id);
+  res.json({ deleted: true, complaintId: req.params.id });
+});
+
 export default router;

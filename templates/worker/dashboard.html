@@ -29,6 +29,24 @@
           Awaiting administrator approval for <strong>{{ t.pending_status }}</strong>.
         </div>
         {% endif %}
+        {% if t.photo_path or t.pending_after_photo_path or t.after_photo_path %}
+        <div class="row g-2 mb-3">
+          {% if t.photo_path %}
+          <div class="col-6">
+            <div class="small fw-semibold mb-1">Before</div>
+            <img src="{{ url_for('static', filename=t.photo_path) }}" class="w-100 rounded border"
+              style="height: 140px; object-fit: cover;" alt="Before cleanup">
+          </div>
+          {% endif %}
+          {% if t.pending_after_photo_path or t.after_photo_path %}
+          <div class="col-6">
+            <div class="small fw-semibold mb-1">After / Proof</div>
+            <img src="{{ url_for('static', filename=t.pending_after_photo_path or t.after_photo_path) }}" class="w-100 rounded border"
+              style="height: 140px; object-fit: cover;" alt="After cleanup or worker proof">
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
         <form method="POST" action="{{ url_for('worker_update_task', complaint_id=t.id) }}" enctype="multipart/form-data" class="vstack gap-2">
           <select name="status" class="form-select form-select-sm" {% if t.worker_update_status == 'Pending' %}disabled{% endif %}>
             <option value="In Progress" {% if t.status == 'In Progress' %}selected{% endif %}>In Progress</option>
@@ -66,6 +84,24 @@
         <p class="small text-muted mb-2">Completed: {{ t.resolved_at.strftime('%d %b %Y, %I:%M %p') }}</p>
         {% endif %}
         <p class="small text-muted mb-0">{{ t.description }}</p>
+        {% if t.photo_path or t.after_photo_path %}
+        <div class="row g-2 mt-2">
+          {% if t.photo_path %}
+          <div class="col-6">
+            <div class="small fw-semibold mb-1">Before</div>
+            <img src="{{ url_for('static', filename=t.photo_path) }}" class="w-100 rounded border"
+              style="height: 140px; object-fit: cover;" alt="Before cleanup">
+          </div>
+          {% endif %}
+          {% if t.after_photo_path %}
+          <div class="col-6">
+            <div class="small fw-semibold mb-1">After / Proof</div>
+            <img src="{{ url_for('static', filename=t.after_photo_path) }}" class="w-100 rounded border"
+              style="height: 140px; object-fit: cover;" alt="After cleanup">
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>

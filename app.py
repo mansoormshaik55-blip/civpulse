@@ -254,7 +254,39 @@ def my_complaints():
         .order_by(Complaint.created_at.desc())
         .all()
     )
-    return render_template("citizen/my_complaints.html", complaints=complaints)
+    map_complaints = Complaint.query.order_by(Complaint.created_at.desc()).all()
+    return render_template(
+        "citizen/my_complaints.html",
+        complaints=complaints,
+        map_complaints=map_complaints,
+    )
+
+
+@app.route("/complaints/<int:complaint_id>/delete", methods=["POST"])
+@login_required
+def delete_completed_complaint(complaint_id):
+    complaint = Complaint.query.get_or_404(complaint_id)
+    if current_user.role != "citizen" or complaint.user_id != current_user.id:
+        abort(403)
+    if complaint.status != "Resolved":
+        flash("Only completed complaints can be deleted.", "warning")
+        return redirect(url_for("my_complaints"))
+
+    complaint_code = complaint.complaint_code
+    for photo_path in (
+        complaint.photo_path,
+        complaint.after_photo_path,
+        complaint.pending_after_photo_path,
+    ):
+        if photo_path:
+            absolute_path = os.path.join(app.static_folder, photo_path)
+            if os.path.isfile(absolute_path):
+                os.remove(absolute_path)
+
+    db.session.delete(complaint)
+    db.session.commit()
+    flash(f"Completed complaint {complaint_code} was deleted.", "success")
+    return redirect(url_for("my_complaints"))
 
 
 @app.route("/complaints/<int:complaint_id>")
@@ -531,6 +563,31 @@ def admin_complaints():
             "view": view_tab,
         },
     )
+
+
+@app.route("/admin/complaints/<int:complaint_id>/delete", methods=["POST"])
+@role_required("admin")
+def delete_completed_complaint_admin(complaint_id):
+    complaint = Complaint.query.get_or_404(complaint_id)
+    if complaint.status != "Resolved":
+        flash("Only completed complaints can be deleted.", "warning")
+        return redirect(url_for("admin_complaints", view="completed"))
+
+    complaint_code = complaint.complaint_code
+    for photo_path in (
+        complaint.photo_path,
+        complaint.after_photo_path,
+        complaint.pending_after_photo_path,
+    ):
+        if photo_path:
+            absolute_path = os.path.join(app.static_folder, photo_path)
+            if os.path.isfile(absolute_path):
+                os.remove(absolute_path)
+
+    db.session.delete(complaint)
+    db.session.commit()
+    flash(f"Completed complaint {complaint_code} was deleted.", "success")
+    return redirect(url_for("admin_complaints", view="completed"))
 
 
 @app.route("/admin/complaints/<int:complaint_id>", methods=["GET", "POST"])

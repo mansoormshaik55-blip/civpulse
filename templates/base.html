@@ -108,12 +108,17 @@
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
           <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
         {% else %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('public_map') }}">Public Map</a></li>
+          {% if not current_user.is_authenticated or current_user.role != 'citizen' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('public_map') }}">Public Map</a></li>
+          {% endif %}
+          {% if current_user.is_authenticated and current_user.role == 'citizen' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('my_complaints') }}">My Reports</a></li>
+          {% endif %}
           <li class="nav-item"><a class="nav-link" href="{{ url_for('awareness') }}">Awareness</a></li>
           {% if current_user.is_authenticated %}
             {% if current_user.role == 'citizen' %}
               <li class="nav-item"><a class="nav-link" href="{{ url_for('report_garbage') }}">Report Garbage</a></li>
-              <li class="nav-item"><a class="nav-link" href="{{ url_for('my_complaints') }}">My Reports</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('public_map') }}">Public Map</a></li>
             {% elif current_user.role == 'admin' %}
               <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
             {% elif current_user.role == 'worker' %}
@@ -132,7 +137,7 @@
               {% endif %}
             </a>
           </li>
-          <li class="nav-item text-white small me-2">Hi, {{ current_user.name }}</li>
+          <li class="nav-item text-black small me-2">Hi, {{ current_user.name }}</li>
           <li class="nav-item"><a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a></li>
         {% else %}
           {% if request.endpoint == 'index' %}

@@ -46,6 +46,27 @@ export default function WorkerDashboard() {
               <p className="text-xs text-slate-500">{t.locality} &bull; Registered: {new Date(t.createdAt).toLocaleString()}</p>
               <p className="text-sm text-slate-600 dark:text-slate-300">{t.description}</p>
 
+              {(t.beforePhotos?.length > 0 || t.afterPhotos?.length > 0 || t.workerUpdateApproval?.afterPhotos?.length > 0) && (
+                <div className="grid grid-cols-2 gap-3">
+                  {t.beforePhotos?.[0] && (
+                    <div>
+                      <div className="text-[11px] font-semibold text-slate-500 mb-1">Before</div>
+                      <img src={t.beforePhotos[0]} alt="Before cleanup" className="h-32 w-full object-cover rounded-lg border border-slate-200 dark:border-slate-700" />
+                    </div>
+                  )}
+                  {(t.workerUpdateApproval?.afterPhotos?.[0] || t.afterPhotos?.[0]) && (
+                    <div>
+                      <div className="text-[11px] font-semibold text-slate-500 mb-1">After / Proof</div>
+                      <img
+                        src={t.workerUpdateApproval?.afterPhotos?.[0] || t.afterPhotos[0]}
+                        alt="After cleanup or worker proof"
+                        className="h-32 w-full object-cover rounded-lg border border-slate-200 dark:border-slate-700"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
               {t.workerUpdateApproval?.status === "Pending" && (
                 <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-300 text-xs text-amber-800 dark:text-amber-300">
                   <b>Awaiting administrator approval</b>
@@ -99,6 +120,22 @@ export default function WorkerDashboard() {
               <h4 className="font-bold">{t.title}</h4>
               <p className="text-xs text-slate-500">{t.locality} &bull; Resolved: {t.resolvedAt ? new Date(t.resolvedAt).toLocaleString() : "—"}</p>
               {t.officerRemarks && <p className="text-xs text-slate-600 dark:text-slate-400">Remarks: {t.officerRemarks}</p>}
+              {(t.beforePhotos?.length > 0 || t.afterPhotos?.length > 0) && (
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  {t.beforePhotos?.[0] && (
+                    <div>
+                      <div className="text-[11px] font-semibold text-slate-500 mb-1">Before</div>
+                      <img src={t.beforePhotos[0]} alt="Before cleanup" className="h-32 w-full object-cover rounded-lg border border-slate-200 dark:border-slate-700" />
+                    </div>
+                  )}
+                  {t.afterPhotos?.[0] && (
+                    <div>
+                      <div className="text-[11px] font-semibold text-slate-500 mb-1">After / Proof</div>
+                      <img src={t.afterPhotos[0]} alt="After cleanup" className="h-32 w-full object-cover rounded-lg border border-slate-200 dark:border-slate-700" />
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
